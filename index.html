@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complete Guide: Ubuntu Login with Microsoft Entra ID</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #5d6b82;
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --code-bg: #0f172a;
+      --code-text: #e5e7eb;
+      --border: #d9e1ef;
+      --shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #eef4ff 0%, #f8fafc 50%, #ecfdf5 100%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a 55%, #2563eb);
+      color: white;
+      padding: 56px 22px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 auto 16px;
+      max-width: 980px;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    header p {
+      max-width: 850px;
+      margin: 0 auto;
+      font-size: 1.12rem;
+      color: #dbeafe;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: -32px auto 60px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    nav {
+      position: sticky;
+      top: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    nav h2 {
+      font-size: 1rem;
+      margin: 0 0 10px;
+    }
+
+    nav a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+    }
+
+    nav a:hover {
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    main {
+      display: grid;
+      gap: 22px;
+    }
+
+    section, .card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 3vw, 2.1rem);
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      margin-top: 28px;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .badge {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .mini-card strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .architecture {
+      background: #0f172a;
+      color: #e5e7eb;
+      border-radius: 16px;
+      padding: 22px;
+      overflow-x: auto;
+      font-family: Consolas, Monaco, monospace;
+      white-space: pre;
+      line-height: 1.55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      overflow: hidden;
+      border-radius: 14px;
+      background: white;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    code, pre {
+      font-family: Consolas, Monaco, monospace;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 18px;
+      border-radius: 14px;
+      overflow-x: auto;
+      border: 1px solid #1e293b;
+    }
+
+    .note {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      margin: 16px 0;
+    }
+
+    .warning {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      margin: 16px 0;
+    }
+
+    .danger {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      margin: 16px 0;
+    }
+
+    .checklist li {
+      margin-bottom: 8px;
+    }
+
+    .phase {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 34px 18px 60px;
+    }
+
+    @media (max-width: 920px) {
+      .container {
+        grid-template-columns: 1fr;
+        margin-top: -22px;
+      }
+      nav {
+        position: relative;
+        top: 0;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      section, .card {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Complete Guide: Ubuntu Login with Microsoft Entra ID</h1>
+    <p>A practical implementation guide for enabling Ubuntu users to sign in with Microsoft Entra ID, MFA, Conditional Access, privileged access controls, monitoring, and enterprise hardening.</p>
+    <div class="badge-row" style="justify-content:center">
+      <span class="badge">Ubuntu 24.04 LTS</span>
+      <span class="badge">Microsoft Entra ID</span>
+      <span class="badge">MFA</span>
+      <span class="badge">Conditional Access</span>
+      <span class="badge">Zero Trust</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <nav>
+      <h2>Guide Navigation</h2>
+      <a href="#overview">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#prerequisites">Prerequisites</a>
+      <a href="#phase1">Phase 1: Assessment</a>
+      <a href="#phase2">Phase 2: Entra Preparation</a>
+      <a href="#phase3">Phase 3: App Registration</a>
+      <a href="#phase4">Phase 4: Ubuntu Setup</a>
+      <a href="#phase5">Phase 5: Authd Configuration</a>
+      <a href="#phase6">Phase 6: Testing</a>
+      <a href="#phase7">Phase 7: Conditional Access</a>
+      <a href="#phase8">Phase 8: Privileged Access</a>
+      <a href="#phase9">Phase 9: Monitoring</a>
+      <a href="#phase10">Phase 10: Hardening</a>
+      <a href="#rollback">Rollback Plan</a>
+      <a href="#checklist">Final Checklist</a>
+    </nav>
+
+    <main>
+      <section id="overview">
+        <h2>1. Overview</h2>
+        <p>This guide explains how to enable Ubuntu users to authenticate directly with Microsoft Entra ID instead of using local Linux accounts or traditional Active Directory domain join.</p>
+        <div class="grid">
+          <div class="mini-card"><strong>Identity</strong>Users sign in with <code>user@company.com</code>.</div>
+          <div class="mini-card"><strong>Security</strong>MFA and Conditional Access can be applied.</div>
+          <div class="mini-card"><strong>Operations</strong>Central identity lifecycle and fewer local credentials.</div>
+        </div>
+        <div class="note"><strong>Best use case:</strong> Ubuntu corporate laptops or workstations in cloud-first organizations using Microsoft Entra ID.</div>
+      </section>
+
+      <section id="architecture">
+        <h2>2. Target Architecture</h2>
+        <div class="architecture">Ubuntu Desktop / Workstation
+        |
+        v
+authd + Microsoft Entra ID Broker
+        |
+        v
+Microsoft Entra ID
+        |
+        +--> MFA
+        +--> Conditional Access
+        +--> Sign-in Logs
+        +--> Identity Protection
+        |
+        v
+Ubuntu User Session</div>
+        <h3>Target End State</h3>
+        <div class="architecture">Ubuntu 24.04 LTS
+   + Entra ID Login
+   + MFA
+   + Conditional Access
+   + Linux Admin Group
+   + PIM for Admin Elevation
+   + Defender for Endpoint
+   + Sentinel / SIEM Logging
+   + CIS Hardened Baseline</div>
+      </section>
+
+      <section id="prerequisites">
+        <h2>3. Prerequisites</h2>
+        <table>
+          <tr><th>Component</th><th>Requirement</th></tr>
+          <tr><td>Ubuntu</td><td>Ubuntu Desktop 24.04 LTS recommended</td></tr>
+          <tr><td>Microsoft Tenant</td><td>Microsoft Entra ID tenant with admin access</td></tr>
+          <tr><td>User Accounts</td><td>Cloud or hybrid Entra ID users</td></tr>
+          <tr><td>MFA</td><td>Microsoft Authenticator, FIDO2, passkeys, or other supported method</td></tr>
+          <tr><td>Network</td><td>Internet access to Microsoft identity endpoints</td></tr>
+          <tr><td>Admin Access</td><td>Local Ubuntu admin account for setup and break-glass</td></tr>
+        </table>
+        <div class="warning"><strong>Important:</strong> Keep one local break-glass admin account on every Ubuntu device. Do not rely only on cloud authentication during pilot testing.</div>
+      </section>
+
+      <section id="phase1">
+        <span class="phase">Phase 1</span>
+        <h2>Assessment and Planning</h2>
+        <h3>Business Questions</h3>
+        <ul>
+          <li>How many Ubuntu devices will be onboarded?</li>
+          <li>Are these corporate laptops, shared workstations, or developer machines?</li>
+          <li>Is MFA mandatory for every login?</li>
+          <li>Will devices also be enrolled into Intune?</li>
+          <li>What compliance standards apply: CIS, ISO 27001, NIST, PCI-DSS?</li>
+        </ul>
+        <h3>Deliverables</h3>
+        <ul>
+          <li>High-Level Design</li>
+          <li>Low-Level Build Document</li>
+          <li>Pilot User List</li>
+          <li>Rollback Plan</li>
+          <li>Support and Troubleshooting Guide</li>
+        </ul>
+      </section>
+
+      <section id="phase2">
+        <span class="phase">Phase 2</span>
+        <h2>Prepare Microsoft Entra ID</h2>
+        <h3>Create Groups</h3>
+        <table>
+          <tr><th>Group Name</th><th>Purpose</th></tr>
+          <tr><td>Linux-Users</td><td>Users allowed to sign in to Ubuntu</td></tr>
+          <tr><td>Linux-Admins</td><td>Users allowed to receive sudo/admin rights</td></tr>
+          <tr><td>Linux-Pilot-Users</td><td>Initial testing group</td></tr>
+        </table>
+        <h3>Enable MFA Methods</h3>
+        <p>In Microsoft Entra Admin Center, go to:</p>
+        <pre>Protection → Authentication Methods</pre>
+        <p>Recommended methods:</p>
+        <ul>
+          <li>Microsoft Authenticator</li>
+          <li>FIDO2 security keys</li>
+          <li>Passkeys</li>
+          <li>Temporary Access Pass for onboarding</li>
+        </ul>
+      </section>
+
+      <section id="phase3">
+        <span class="phase">Phase 3</span>
+        <h2>Create App Registration</h2>
+        <p>In Microsoft Entra Admin Center:</p>
+        <pre>Applications → App registrations → New registration</pre>
+        <table>
+          <tr><th>Setting</th><th>Recommended Value</th></tr>
+          <tr><td>Name</td><td>Ubuntu Enterprise Login</td></tr>
+          <tr><td>Supported account type</td><td>Single tenant</td></tr>
+          <tr><td>Redirect URI</td><td>Configure as required by the broker documentation</td></tr>
+        </table>
+        <h3>API Permissions</h3>
+        <pre>openid
+profile
+offline_access
+User.Read</pre>
+        <p>Grant admin consent after adding permissions.</p>
+        <div class="note">Record the <strong>Tenant ID</strong> and <strong>Client ID</strong>. These are required during Ubuntu configuration.</div>
+      </section>
+
+      <section id="phase4">
+        <span class="phase">Phase 4</span>
+        <h2>Prepare Ubuntu Device</h2>
+        <h3>Update Ubuntu</h3>
+        <pre>sudo apt update
+sudo apt upgrade -y</pre>
+        <h3>Create Local Break-Glass Admin</h3>
+        <pre>sudo adduser localadmin
+sudo usermod -aG sudo localadmin</pre>
+        <h3>Install Authd</h3>
+        <pre>sudo apt install authd -y</pre>
+        <h3>Install Microsoft Entra ID Broker</h3>
+        <pre>sudo snap install authd-msentraid</pre>
+        <h3>Verify Installation</h3>
+        <pre>systemctl status authd
+snap list | grep authd</pre>
+      </section>
+
+      <section id="phase5">
+        <span class="phase">Phase 5</span>
+        <h2>Configure Authd and Entra ID Broker</h2>
+        <p>Edit the Authd configuration file:</p>
+        <pre>sudo nano /etc/authd/authd.conf</pre>
+        <p>Example configuration:</p>
+        <pre>[provider]
+type=msentraid
+
+[tenant]
+tenant_id=&lt;YOUR-TENANT-ID&gt;
+
+[app]
+client_id=&lt;YOUR-CLIENT-ID&gt;</pre>
+        <p>Restart Authd:</p>
+        <pre>sudo systemctl restart authd
+sudo systemctl enable authd</pre>
+        <p>Validate service health:</p>
+        <pre>systemctl status authd
+journalctl -u authd --no-pager -n 50</pre>
+      </section>
+
+      <section id="phase6">
+        <span class="phase">Phase 6</span>
+        <h2>Authentication Testing</h2>
+        <h3>Test Login Flow</h3>
+        <ol>
+          <li>Log out from Ubuntu.</li>
+          <li>Select Enterprise Login or equivalent login option.</li>
+          <li>Enter <code>user@company.com</code>.</li>
+          <li>Complete Microsoft sign-in.</li>
+          <li>Approve MFA.</li>
+          <li>Confirm Ubuntu session opens successfully.</li>
+        </ol>
+        <h3>Validation Checklist</h3>
+        <table>
+          <tr><th>Test</th><th>Expected Result</th></tr>
+          <tr><td>Entra user login</td><td>User can sign in</td></tr>
+          <tr><td>MFA prompt</td><td>MFA is enforced</td></tr>
+          <tr><td>Home directory</td><td>User profile/home is created</td></tr>
+          <tr><td>Disabled account</td><td>Login is blocked</td></tr>
+          <tr><td>Wrong password</td><td>Login is denied and logged</td></tr>
+          <tr><td>Offline behavior</td><td>Validated according to business requirement</td></tr>
+        </table>
+      </section>
+
+      <section id="phase7">
+        <span class="phase">Phase 7</span>
+        <h2>Conditional Access Policy</h2>
+        <p>Create a dedicated policy for Ubuntu authentication.</p>
+        <pre>Protection → Conditional Access → Create new policy</pre>
+        <table>
+          <tr><th>Configuration</th><th>Value</th></tr>
+          <tr><td>Name</td><td>CA - Ubuntu Entra Login - Require MFA</td></tr>
+          <tr><td>Users</td><td>Linux-Users or Linux-Pilot-Users</td></tr>
+          <tr><td>Cloud App</td><td>Ubuntu Enterprise Login app</td></tr>
+          <tr><td>Grant Control</td><td>Require MFA</td></tr>
+          <tr><td>Mode</td><td>Start with Report-only, then Enable</td></tr>
+        </table>
+        <div class="warning"><strong>Recommendation:</strong> Always test Conditional Access in report-only mode first to avoid locking out pilot users.</div>
+      </section>
+
+      <section id="phase8">
+        <span class="phase">Phase 8</span>
+        <h2>Privileged Access and Sudo Design</h2>
+        <p>Use a separate Entra group for Ubuntu administrators.</p>
+        <pre>Linux-Admins</pre>
+        <h3>Recommended Privileged Model</h3>
+        <ul>
+          <li>Standard users sign in through Entra ID.</li>
+          <li>Only Linux-Admins receive sudo rights.</li>
+          <li>Linux-Admins membership is managed through Microsoft Entra PIM.</li>
+          <li>PIM activation requires MFA, justification, and time-bound access.</li>
+        </ul>
+        <h3>Example Sudo Configuration</h3>
+        <pre>sudo visudo -f /etc/sudoers.d/linux-admins</pre>
+        <pre>%Linux-Admins ALL=(ALL) ALL</pre>
+        <div class="note"><strong>Best practice:</strong> Avoid granting sudo rights to individual users. Use groups and PIM wherever possible.</div>
+      </section>
+
+      <section id="phase9">
+        <span class="phase">Phase 9</span>
+        <h2>Monitoring and Logging</h2>
+        <h3>Ubuntu Logs</h3>
+        <pre>journalctl -u authd
+journalctl -xe
+lastlog
+last</pre>
+        <h3>Microsoft Entra Logs</h3>
+        <ul>
+          <li>Sign-in logs</li>
+          <li>Audit logs</li>
+          <li>Conditional Access logs</li>
+          <li>Risky sign-ins</li>
+        </ul>
+        <h3>SIEM Integration</h3>
+        <p>Forward logs to Microsoft Sentinel, Wazuh, Splunk, or another SIEM.</p>
+        <table>
+          <tr><th>Log Source</th><th>Purpose</th></tr>
+          <tr><td>authd logs</td><td>Ubuntu authentication events</td></tr>
+          <tr><td>sudo logs</td><td>Privilege escalation tracking</td></tr>
+          <tr><td>Entra sign-in logs</td><td>Cloud authentication and MFA status</td></tr>
+          <tr><td>Conditional Access logs</td><td>Policy result and enforcement status</td></tr>
+        </table>
+      </section>
+
+      <section id="phase10">
+        <span class="phase">Phase 10</span>
+        <h2>Security Hardening</h2>
+        <h3>Ubuntu CIS Hardening</h3>
+        <p>Use CIS Benchmark guidance and tools such as Lynis or OpenSCAP.</p>
+        <pre>sudo apt install lynis -y
+sudo lynis audit system</pre>
+        <h3>SSH Hardening</h3>
+        <pre>sudo nano /etc/ssh/sshd_config</pre>
+        <pre>PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes</pre>
+        <pre>sudo systemctl restart ssh</pre>
+        <h3>Defender for Endpoint</h3>
+        <p>For enterprise environments, deploy Microsoft Defender for Endpoint on Linux for EDR and threat detection.</p>
+      </section>
+
+      <section id="rollback">
+        <h2>Rollback Plan</h2>
+        <div class="danger"><strong>Do not skip rollback planning.</strong> Authentication changes can lock users out if misconfigured.</div>
+        <h3>Rollback Steps</h3>
+        <ol>
+          <li>Login using the local break-glass admin account.</li>
+          <li>Disable or remove the Conditional Access policy if it is blocking access.</li>
+          <li>Stop Authd if required.</li>
+        </ol>
+        <pre>sudo systemctl stop authd</pre>
+        <ol start="4">
+          <li>Restore previous configuration backup.</li>
+          <li>Restart authentication services.</li>
+        </ol>
+        <pre>sudo systemctl restart authd</pre>
+        <h3>Backup Config Before Changes</h3>
+        <pre>sudo cp /etc/authd/authd.conf /etc/authd/authd.conf.backup</pre>
+      </section>
+
+      <section id="checklist">
+        <h2>Final Implementation Checklist</h2>
+        <ul class="checklist">
+          <li>☐ Ubuntu 24.04 LTS pilot machine prepared</li>
+          <li>☐ Local break-glass admin created</li>
+          <li>☐ Entra groups created: Linux-Users, Linux-Admins, Linux-Pilot-Users</li>
+          <li>☐ App registration created</li>
+          <li>☐ Tenant ID and Client ID documented</li>
+          <li>☐ Authd installed</li>
+          <li>☐ Microsoft Entra ID broker installed</li>
+          <li>☐ Authd configuration completed</li>
+          <li>☐ Test user login successful</li>
+          <li>☐ MFA validated</li>
+          <li>☐ Conditional Access tested in report-only mode</li>
+          <li>☐ Linux admin model designed</li>
+          <li>☐ Logs reviewed in Ubuntu and Entra ID</li>
+          <li>☐ Rollback plan validated</li>
+          <li>☐ Security hardening baseline applied</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Prepared as an enterprise implementation guide for Ubuntu + Microsoft Entra ID authentication.</p>
+  </footer>
+</body>
+</html>
